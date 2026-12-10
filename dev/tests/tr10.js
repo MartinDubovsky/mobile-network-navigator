@@ -12,14 +12,14 @@ const grab=async cap=>{const L=await p.evaluate(()=>{const cnt=k=>{const i=k.ind
   document.querySelectorAll('details.trsec').forEach(d=>d.open=true);trRender();document.querySelectorAll('details.trsec').forEach(d=>d.open=true);
   const ks=new Set([...document.querySelectorAll('#panel [data-ws]')].map(b=>b.dataset.ws));TR.groups.forEach(g=>ks.add('grp:'+g.gk));TR.rows.forEach(r=>ks.add('if:'+r.canon));
   return [...ks].map(k=>{const w=trWsFor(k);return w&&{k,f:trWsW(w.f),notes:w.notes,pk:cnt(k)};}).filter(Boolean);});L.forEach(x=>all.push({cap,...x}));};
-for(const c of ['a.pcapng','b.pcap','c.pcap','d.pcapng','e-s11u.pcap','h-gtpu-tcp.pcapng']){await load(E.CAP+'/'+c);await grab(c);}
+for(const c of ['a.pcapng','b.pcap','c.pcap','d.pcapng','e-s11u.pcap','h-gtpu-tcp.pcapng','i-sctp.pcap','j-edge.pcapng','k-headers.pcap']){await load(E.CAP+'/'+c);await grab(c);}
 await load(E.CAP+'/g-sgi.pcapng');await p.evaluate(()=>{TR.groups.filter(g=>g.plain).forEach(g=>TR.manual[g.gk]='sgi');trResolve();});await grab('g-sgi.pcapng');
 await p.evaluate(async j=>{await ndLoadText(JSON.stringify(j),'p.json');},ND1);await load(E.CAP+'/f-ports.pcap');await grab('f-ports.pcap');
 await b.close();
 let rej=0,diff=0,exact=0,appr=0;
 for(const x of all){const r=spawnSync('tshark',['-n','-r',E.CAP+'/'+x.cap,'-Y',x.f,'-T','fields','-e','frame.number'],{encoding:'utf8',maxBuffer:1<<28});
  if(r.status!==0){rej++;console.log('FAIL rejected by Wireshark: '+x.cap+' '+x.k+' – '+(r.stderr||'').trim().split('\n').pop()+'\n     '+x.f);continue;}
- const n=r.stdout.split('\n').filter(l=>l.trim()).length,loose=x.notes.some(t=>/approximate|messages only|too many/.test(t));
+ const n=r.stdout.split('\n').filter(l=>l.trim()).length,loose=x.notes.some(t=>/approximate|too many|outside this row|whole connection|under both/.test(t));
  if(n===x.pk)exact++;else if(loose){appr++;console.log('     '+x.cap+' '+x.k+': app '+x.pk+', Wireshark '+n+' (allowed: '+x.notes.join(' · ')+')');}
  else{diff++;console.log('FAIL '+x.cap+' '+x.k+': app counts '+x.pk+', the filter selects '+n+'\n     '+x.f);}}
 ok(all.length>=120,'filters checked: '+all.length);ok(!rej,'all accepted by Wireshark ('+rej+' rejected)');ok(!diff,'packet counts equal: '+exact+' exact, '+appr+' allowed to differ, '+diff+' wrong');

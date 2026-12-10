@@ -7,7 +7,7 @@ const load=async(p,f)=>{const [fc]=await Promise.all([p.waitForEvent('filechoose
 await p.goto(E.APP);await p.waitForTimeout(200);await p.click('#trbtn');await load(p,E.CAP+'/a.pcapng');
 const G=await p.evaluate(()=>TR.groups.map(g=>({gk:g.gk,lbl:g.lbl,plain:!!g.plain})));console.log('  groups: '+G.map(g=>g.gk).join(' '));
 const box=k=>`#panel input[data-tsel="${k}"]`,bar=()=>p.textContent('#panel .trbulk');
-ok(G.length===7&&await p.locator('#panel input[data-tsel]').count()===8,'a checkbox per group and one for all');
+ok(G.length===8&&await p.locator('#panel input[data-tsel]').count()===9,'a checkbox per group and one for all');
 ok(/Tick several groups/.test(await bar()),'hint while nothing is ticked');
 const plain=G.filter(g=>g.plain).map(g=>g.gk);ok(plain.length===3,'3 plain-IP groups');
 await p.click(box(plain[0]));await p.click(box(plain[1]));
