@@ -1,6 +1,6 @@
 # Mobile Network Navigator
 
-**Version 2026.12.10** (date-based: `YYYY.MM.DD`, with `.N` appended for further releases on the same day; shown next to the page title – click it for the release history – and in the overview panel)
+**Version 2026.12.15** (date-based: `YYYY.MM.DD`, with `.N` appended for further releases on the same day; shown next to the page title – click it for the release history – and in the overview panel)
 
 An interactive, single-file HTML reference of 3GPP mobile network architectures: **2G GSM/GPRS/EDGE, 3G UMTS, HSPA/HSPA+, 4G LTE/EPC, 5G NSA (EN-DC) and 5G SA**, plus **Wi-Fi access via ePDG** (untrusted non-3GPP access, VoWiFi). It shows the network elements, the interfaces between them, the protocol stacks used on each interface, message-flow diagrams of the main procedures on every interface, and **end-to-end procedures** (attach, PDU session, handovers …) that can be stepped through on the map.
 
@@ -261,6 +261,7 @@ Everything is in the **◆ Network data** menu at the right end of the toolbar:
 | **Export JSON, encrypted** | `<network>.netdata.enc.json`, protected by a passphrase |
 | **Save tool + data as one HTML file** | `mobile-network-navigator-<network>-with-data.html` – a copy of the tool with your data inside; opening it loads the data automatically. Handy for a laptop in the field or for sharing with a colleague. |
 | **… encrypted** | The same file, but the data block is encrypted; the passphrase is asked when the file is opened (Cancel = use the tool without the data). |
+| **Export network diagram…** | `<network>-diagram.netdata.drawio` or `.netdata.mmd` – the elements that have addresses, connected by their interfaces, as an editable draw.io drawing or as Mermaid text – see [Network diagram](#network-diagram). |
 | **Export only the filtered sites** | Shown while a site filter is active: the exports and HTML copies then contain only the instances you see (interface info is always included). The file name gets the site name, and the data still counts as unsaved. |
 | **Remember on this computer** | Keep the data (and the site filter) in this browser’s storage until you untick it or remove the data. |
 | **Download CSV template** | The example below. |
@@ -282,6 +283,21 @@ As soon as the data contains more than one site, a **Site: all ▾** button appe
 - **Interface panel:** subnet / VLAN of the interface and the addresses of both ends. If an end has no data of its own, the tool falls back: SGW-C / SGW-U → SGW, PGW-C / PGW-U → PGW, gNB-CU-CP / CU-UP / DU → gNB (and the other way round), so a classic SGW entry also shows on the CUPS view’s S11 or S5-U. The SGW S1-U address also shows on S1-U towards the en-gNB. In the 5GC, addresses given for a reference point (e.g. AMF `n11`) also appear on that NF’s SBI stub and on the SBI bus, and a reference point without its own entry shows the NF’s `sbi` address – so the data is visible in both the service-based and the reference-point view. Interface names in the address tables are links; a reference point opens the Ref. points view.
 - **Map:** a green `IP n` badge with the number of instances on each element; tooltips show the count.
 - **Search:** finds instance names, sites, notes, addresses and ports. A complete IPv4 address matches exactly that address (also when it is written with a prefix length, e.g. `198.51.100.66/26`) or a range that contains it (`198.51.100.130` finds the eNodeB range `198.51.100.128/26`, while `192.0.2.11` does not find `192.0.2.110`); partial input such as `192.0.2.` or `2001:db8:` is a text search. Matching rows are highlighted in the panel and moved to the top of long lists (lists show 40 instances at a time).
+
+### Network diagram
+
+**Export network diagram…** writes the elements of the map that have addresses in your data, connected by their interfaces, to a file you can edit and keep with your documentation:
+
+| Format | Use |
+|---|---|
+| **draw.io** (`.drawio`) | An editable drawing for draw.io / diagrams.net – desktop app, app.diagrams.net, the VS Code extension or Confluence. Every box, line and label can be moved and restyled; *File → Export as* gives Visio (`.vsdx`), PDF, SVG or PNG. The elements keep the map’s layout, spread apart until the boxes fit; the zones (EPC, 5GC …) are containers. **Recommended** for a network diagram you maintain. |
+| **Mermaid** (`.mmd`) | The diagram as text: in a `mermaid` code block, Markdown in GitHub, GitLab, Notion or Obsidian draws it, as does mermaid.live. Automatic layout; good for documentation kept in git or a wiki, less for large diagrams. |
+
+- **What is drawn:** the map as it is shown now – generation filter, EPC classic or CUPS, 5GC service-based (an SBI bar with the NFs’ stubs) or reference points, planes, site filter. Elements that stand in for each other show each other’s data, as in the panels (in the CUPS view SGW-C / SGW-U show your S-GW addresses, marked “from SGW data”). The legend says how many of your addresses are shown and names the elements the view leaves out.
+- **Boxes:** the element, its instances with their site, and per interface the addresses (and VLANs, if ticked). Up to 6 instances are listed one by one; more are combined into one entry (“2000 instances · Site-A 1200 · Site-B 800”) with the addresses of all of them.
+- **Lines:** the interfaces between the drawn elements where at least one end has an address, labelled with the interface name and its subnet from your data; the others only on request, dashed grey.
+- **Summarised addresses** (per interface and address family; choose at most 1–8 entries, or *All, exact*): contiguous addresses become a range (`192.0.2.11–12`); a range that fills at least half of its smallest common prefix is written as that prefix with the number of your addresses in it – 192.0.2.5–253 becomes `192.0.2.0/24 (249 addresses)`; while more entries remain than chosen, those with the longest common prefix are merged into it, never into one shorter than /8 (IPv4) or /32 (IPv6). An entry with a count is not fully used; one without is exactly your data. In draw.io the tooltip of a summarised box lists its addresses exactly.
+- The file name ends in `.netdata.drawio` / `.netdata.mmd`, so `.gitignore` keeps it out of git. Nothing is uploaded.
 
 ### CSV format
 
@@ -387,7 +403,7 @@ The page address updates with the current selection, so a link can be sent to a 
 
 Generation IDs: `2g`, `3g`, `hspa`, `4g`, `nsa`, `sa`, `wifi` (Wi-Fi access via ePDG), `iw` (interworking).
 
-Help sections: `start`, `views`, `filters`, `panel`, `procs`; trace analysis `tr-overview`, `tr-read`, `tr-classify`, `tr-decode`, `tr-flows`, `tr-evidence`, `tr-gtpu`, `tr-gtpc`, `tr-pfcp`, `tr-dia`, `tr-radius`, `tr-plain`, `tr-sctp`, `tr-nd`, `tr-ends`, `tr-dir`, `tr-results`, `tr-sug`, `tr-save`, `tr-ct`, `tr-limits`; network data `nd`, `nd-format`, `nd-ports`, `nd-privacy`; `keys`, `links`, `about`.
+Help sections: `start`, `views`, `filters`, `panel`, `procs`; trace analysis `tr-overview`, `tr-read`, `tr-classify`, `tr-decode`, `tr-flows`, `tr-evidence`, `tr-gtpu`, `tr-gtpc`, `tr-pfcp`, `tr-dia`, `tr-radius`, `tr-plain`, `tr-sctp`, `tr-nd`, `tr-ends`, `tr-dir`, `tr-results`, `tr-sug`, `tr-save`, `tr-ct`, `tr-limits`; network data `nd`, `nd-format`, `nd-ports`, `nd-diagram`, `nd-privacy`; `keys`, `links`, `about`.
 
 The **Copy link to this item** button in the panel copies the current address to the clipboard. Some browsers block the clipboard for `file://` pages; in that case copy the address bar instead.
 
@@ -514,6 +530,10 @@ python3 dev/tools/check-ips.py
 ## Changelog
 
 The same list is shown in the app: click the version number next to the title (or open `index.html#releases`). After an update, a small dot on the version number marks a release you have not looked at yet.
+
+### 2026.12.15
+- **Network diagram export** (◆ Network data → *Export network diagram…*): the elements that have addresses in your data, connected by their interfaces, as an editable **draw.io** drawing – for the draw.io desktop app, app.diagrams.net, VS Code or Confluence, and from there Visio, PDF, SVG or PNG – or as **Mermaid** text for Markdown in GitHub, GitLab, Notion or Obsidian. It follows the map as shown (generations, EPC classic / CUPS, 5GC service-based / reference points, site filter) and keeps its layout; each box lists the instances and their addresses per interface.
+- Addresses can be **summarised**: contiguous addresses become ranges, a range that fills at least half of its prefix is written as that prefix with the number of your addresses in it (`192.0.2.0/24 (249 addresses)`), and longer lists are merged into common prefixes – always with that count, so a prefix is never presented as fully used; in draw.io the box’s tooltip lists the addresses exactly. Elements with many instances (2 000 eNodeBs, say) are combined into one box.
 
 ### 2026.12.10
 - **Wireshark filters now select the packets the row counts.** They match addresses and ports on the outer header only (`ip.addr#1`, `udp.port#1` – Wireshark 4.0 or later), so UE packets inside GTP-U and headers quoted by ICMP errors no longer get in; the message after copying says how many packets Wireshark should show.
