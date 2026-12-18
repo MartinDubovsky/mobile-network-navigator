@@ -41,4 +41,34 @@ await p.click(box(ks[1]));await p.evaluate(()=>{trResolve();trRender();});ok(awa
 await load(p,E.CAP+'/a.pcapng');ok(await p.evaluate(()=>trDecSel.size===0),'cleared when a trace is opened');
 /* single-row selector still works */
 await p.evaluate(k=>{const s=document.querySelector(`select[data-tg="${k}"]`);s.value='gi';s.dispatchEvent(new Event('change',{bubbles:true}));},plain[0]);ok(await p.evaluate(k=>TR.manual[k]==='gi',plain[0]),'per-row selector unchanged');
+/* each group's own guess: select likely, confirm – every group keeps its own interface (l-guess: a partly guessed GTP-U group,
+   Gy guessed as two interfaces, IKEv2 ⇒ SWu, X2AP without a guess) */
+await load(p,E.CAP+'/l-guess.pcapng');
+const toasts=()=>p.evaluate(()=>[...document.querySelectorAll('.toast')].map(t=>t.textContent).join('|'));
+const GQ=await p.evaluate(()=>TR.groups.map(g=>g.gk));console.log('  groups: '+GQ.join(' '));
+ok(GQ.length===4&&['gtpu|300|0','dia:4|600|0','x2ap|700|0','ike||0'].every(k=>GQ.includes(k)),'l-guess: 4 groups');
+ok(/confirm each one’s own guess/.test(await bar()),'hint mentions confirming the guesses');
+await p.click('[data-ta=decsel][data-v=likely]');
+ok(await p.evaluate(()=>[...trDecSel].sort().join())===['dia:4|600|0','gtpu|300|0','ike||0'].sort().join(),'select likely: GTP-U, Gy, IKEv2');
+ok(/Confirm each guess \(2\)/.test(await bar()),'button: 2 guesses can be confirmed (Gy names two interfaces)');
+await p.evaluate(()=>document.querySelectorAll('.toast').forEach(t=>t.remove()));
+await p.click('[data-ta=decguess]');
+let mq=await p.evaluate(()=>({...TR.manual}));console.log('  manual: '+JSON.stringify(mq));
+ok(mq['gtpu|300|0']==='n3'&&mq['ike||0']==='swu'&&Object.keys(mq).length===2,'each group gets its own guess: GTP-U → N3, IKEv2 → SWu');
+let tq=await toasts();console.log('  toast: '+tq);
+ok(/Guess confirmed for 2 groups/.test(tq)&&/1 only partly guessed/.test(tq)&&/1 guessed as two interfaces/.test(tq),'toast: confirmed, partly guessed, two interfaces');
+ok(await p.evaluate(()=>[...trDecSel].join())==='dia:4|600|0','the Gy group is left as it is and stays ticked');
+ok(await p.evaluate(()=>{const r=TR.rows.find(r=>r.canon==='n3');return r&&r.pk===16&&r.conf.manual===16;}),'N3 now counts the whole group (16 packets) as assigned');
+ok(await p.evaluate(()=>['gy4g','gy3g'].every(c=>{const r=TR.rows.find(r=>r.canon===c);return r&&r.pk===7&&r.conf.likely===7;})),'Gy stays likely on both Gy 4G and Gy 3G');
+ok(await p.evaluate(()=>document.querySelector('select[data-tg="gtpu|300|0"]').value==='n3'&&/assigned/i.test(document.querySelector('select[data-tg="gtpu|300|0"]').closest('td').textContent)),'GTP-U row: N3, assigned');
+/* the saved results keep the automatic result apart from your choice */
+await p.evaluate(()=>{TR.manual['ike||0']='none';trResolve();apply();trRender();});
+let dq=await p.evaluate(()=>trResultsData(false).decisions);console.log('  decisions: '+dq.map(d=>d.group+' '+d.automatic+'→'+d.choice).join(', '));
+ok(dq.find(d=>d.group==='ike||0').automatic==='swu'&&dq.find(d=>d.group==='ike||0').choice==='none','saved results: the automatic result stays SWu when your choice differs');
+ok(dq.find(d=>d.group==='gtpu|300|0').automatic==='n3'&&dq.find(d=>d.group==='x2ap|700|0').automatic===null,'saved results: automatic N3 / none');
+/* nothing left to confirm: no button, the action says why */
+await p.click('[data-ta=decsel][data-v=all]');ok(!/Confirm each guess/.test(await bar()),'all ticked, nothing to confirm: no button');
+await p.evaluate(()=>document.querySelectorAll('.toast').forEach(t=>t.remove()));
+ok(await p.evaluate(()=>trDecGuess())===0&&/Nothing to confirm – 1 without a guess, 1 guessed as two interfaces \(choose one yourself\), 2 already assigned by you/.test(await toasts())&&await p.evaluate(()=>trDecSel.size===4),'nothing to confirm: the reasons, selection kept');
+await p.selectOption('#trbulksel','auto');await p.click('[data-ta=decbulk]');ok(await p.evaluate(()=>Object.keys(TR.manual).length===0&&TR.groups.find(g=>g.gk==='gtpu|300|0').cur['']===4),'automatic again: the GTP-U group is partly guessed again');
 ok(errs.length===0,'errors '+errs.join(' | '));console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();process.exit(fails?1:0);})();

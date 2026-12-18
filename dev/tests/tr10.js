@@ -12,7 +12,7 @@ const grab=async cap=>{const L=await p.evaluate(()=>{const cnt=k=>{const i=k.ind
   document.querySelectorAll('details.trsec').forEach(d=>d.open=true);trRender();document.querySelectorAll('details.trsec').forEach(d=>d.open=true);
   const ks=new Set([...document.querySelectorAll('#panel [data-ws]')].map(b=>b.dataset.ws));TR.groups.forEach(g=>ks.add('grp:'+g.gk));TR.rows.forEach(r=>ks.add('if:'+r.canon));
   return [...ks].map(k=>{const w=trWsFor(k);return w&&{k,f:trWsW(w.f),notes:w.notes,pk:cnt(k)};}).filter(Boolean);});L.forEach(x=>all.push({cap,...x}));};
-for(const c of ['a.pcapng','b.pcap','c.pcap','d.pcapng','e-s11u.pcap','h-gtpu-tcp.pcapng','i-sctp.pcap','j-edge.pcapng','k-headers.pcap']){await load(E.CAP+'/'+c);await grab(c);}
+for(const c of ['a.pcapng','b.pcap','c.pcap','d.pcapng','e-s11u.pcap','h-gtpu-tcp.pcapng','i-sctp.pcap','j-edge.pcapng','k-headers.pcap','l-guess.pcapng']){await load(E.CAP+'/'+c);await grab(c);}
 await load(E.CAP+'/g-sgi.pcapng');await p.evaluate(()=>{TR.groups.filter(g=>g.plain).forEach(g=>TR.manual[g.gk]='sgi');trResolve();});await grab('g-sgi.pcapng');
 await p.evaluate(async j=>{await ndLoadText(JSON.stringify(j),'p.json');},ND1);await load(E.CAP+'/f-ports.pcap');await grab('f-ports.pcap');
 await b.close();
